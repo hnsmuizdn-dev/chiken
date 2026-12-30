@@ -29,9 +29,62 @@ end
 
 function M.scan()
 	local out = {}
+	local CAP = 800
 	local function add(cat, txt)
-		table.insert(out, { cat = cat, text = txt })
+		if #out < CAP then
+			table.insert(out, { cat = cat, text = txt })
+		end
 	end
+	local function full()
+		return #out >= CAP
+	end
+
+	local function addTree(inst, depth)
+		if depth > 1 or full() then
+			return
+		end
+		for _, c in ipairs(inst:GetChildren()) do
+			if full() then
+				return
+			end
+			local kids = c:GetChildren()
+			add("TREE", ("  "):rep(depth) .. c.Name .. " (" .. c.ClassName .. ")" .. (#kids > 0 and (" [" .. tostring(#kids) .. "]") or ""))
+			local shown = 0
+			for _, cc in ipairs(kids) do
+				if shown >= 10 then
+					if not full() then
+						add("TREE", ("  "):rep(depth + 1) .. "... +" .. tostring(#kids - shown) .. " lainnya")
+					end
+					break
+				end
+				shown = shown + 1
+				if full() then
+					break
+				end
+				local nk = #cc:GetChildren()
+				add("TREE", ("  "):rep(depth + 1) .. cc.Name .. " (" .. cc.ClassName .. ")" .. (nk > 0 and (" [" .. tostring(nk) .. "]") or ""))
+			end
+		end
+	end
+	addTree(game, 0)
+
+	local function addMap(inst, depth)
+		if depth > 4 or full() then
+			return
+		end
+		for _, c in ipairs(inst:GetChildren()) do
+			if full() then
+				return
+			end
+			local kids = c:GetChildren()
+			add("MAP", ("  "):rep(depth) .. c.Name .. " (" .. c.ClassName .. ")" .. (#kids > 0 and (" [" .. tostring(#kids) .. "]") or ""))
+			if #kids > 0 then
+				addMap(c, depth + 1)
+			end
+		end
+	end
+	addMap(game.Workspace, 0)
+
 	local n = 0
 	for _, inst in ipairs(game:GetDescendants()) do
 		if inst:IsA("RemoteEvent") or inst:IsA("RemoteFunction") then
@@ -42,6 +95,7 @@ function M.scan()
 			end
 		end
 	end
+
 	local a = 0
 	for _, inst in ipairs(game:GetDescendants()) do
 		local keys = inst:GetAttributes()
@@ -57,6 +111,7 @@ function M.scan()
 			end
 		end
 	end
+
 	local player = game.Players.LocalPlayer
 	local ls = player:FindFirstChild("leaderstats")
 	if ls then
@@ -64,13 +119,20 @@ function M.scan()
 			add("STAT", c.Name .. " = " .. c.Value)
 		end
 	end
-	local m = 0
-	for _, c in ipairs(game.Workspace:GetChildren()) do
-		add("MODEL", c:GetFullName() .. " (" .. c.ClassName .. ")")
-		m = m + 1
-		if m >= 60 then
-			break
-		end
+
+	local counts = {}
+	for _, inst in ipairs(game:GetDescendants()) do
+		counts[inst.ClassName] = (counts[inst.ClassName] or 0) + 1
+	end
+	local items = {}
+	for k, v in pairs(counts) do
+		table.insert(items, { k = k, v = v })
+	end
+	table.sort(items, function(x, y)
+		return x.v > y.v
+	end)
+	for i = 1, math.min(#items, 40) do
+		add("CLASS", items[i].k .. " x" .. items[i].v)
 	end
 	return out
 end
@@ -207,7 +269,7 @@ function M.toggle()
 		Position = UDim2.new(0, 8, 0, 36),
 		BackgroundColor3 = C.card,
 		TextColor3 = C.text,
-		PlaceholderText = "filter: remote / attr / stat / model / nama...",
+		PlaceholderText = "filter: tree / map / remote / attr / stat / class...",
 		Font = Enum.Font.Code,
 		TextSize = 11,
 		ClearTextOnFocus = false,
