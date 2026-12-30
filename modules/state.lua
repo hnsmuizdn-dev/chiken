@@ -6,7 +6,7 @@ local M = {
 	upgrade = { levelsGained = 0, lastDamage = nil },
 	battle = { wins = 0, losses = 0, hpMine = nil, hpEnemy = nil, lastResult = nil },
 	damageHistory = {},
-	log = {},
+	logLines = {},
 }
 
 function M.addDamage(v)
@@ -20,9 +20,9 @@ end
 
 function M.log(msg)
 	local line = "[" .. os.date("%H:%M:%S") .. "] " .. msg
-	table.insert(M.log, line)
-	if #M.log > 200 then
-		table.remove(M.log, 1)
+	table.insert(M.logLines, line)
+	if #M.logLines > 200 then
+		table.remove(M.logLines, 1)
 	end
 	print("[HANSZ] " .. msg)
 end

@@ -18,7 +18,7 @@ local handle
 local pills = {}
 local labels = {}
 local bars = {}
-local state, remotes, cfg, observer
+local state, remotes, cfg, observer, reader
 
 local function mk(class, props, parent)
 	local inst = Instance.new(class)
@@ -90,6 +90,38 @@ local function bar(parent, y)
 	return fill
 end
 
+local readerList
+local lastReader = 0
+
+local function refreshReader()
+	if not reader or not readerList or not readerList.Parent then
+		return
+	end
+	if tick() - lastReader < 1 then
+		return
+	end
+	lastReader = tick()
+	local rows = reader.refreshRows()
+	for _, l in ipairs(readerList:GetChildren()) do
+		if l:IsA("TextLabel") then
+			l:Destroy()
+		end
+	end
+	for i, r in ipairs(rows) do
+		local color = r.cat == "SHOP" and C.gold or (r.cat == "ERR" and C.off or C.text)
+		mk("TextLabel", {
+			Size = UDim2.new(1, 0, 0, 14),
+			BackgroundTransparency = 1,
+			Font = Enum.Font.Code,
+			TextSize = 11,
+			TextColor3 = color,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			Text = "[" .. r.cat .. "] " .. r.text,
+			LayoutOrder = i,
+		}, readerList)
+	end
+end
+
 local function setAll(on)
 	for key in pairs(state.flags) do
 		state.flags[key] = on
@@ -109,6 +141,7 @@ function M.build()
 	remotes = Modules.get("remotes")
 	cfg = Modules.get("config")
 	observer = Modules.get("observer")
+	reader = Modules.get("reader")
 
 	local okCp, coreGui = pcall(function()
 		return game:GetService("CoreGui")
@@ -128,8 +161,8 @@ function M.build()
 
 	local main = card(gui, {
 		Name = "Main",
-		Size = UDim2.fromOffset(560, 516),
-		Position = UDim2.new(0.5, -280, 0.5, -258),
+		Size = UDim2.fromOffset(560, 648),
+		Position = UDim2.new(0.5, -280, 0.5, -324),
 		BackgroundColor3 = C.bg,
 	})
 
@@ -399,6 +432,31 @@ function M.build()
 		state.log("observer: export dicetak ke konsol")
 	end)
 
+	local c6 = card(right, { Size = UDim2.new(1, 0, 0, 146), Position = UDim2.new(0, 0, 0, 462) })
+	text(c6, "GAME READER - isi game (toko, stat, remote)", 12, C.gold, {
+		Size = UDim2.new(1, -16, 0, 16),
+		Position = UDim2.new(0, 8, 0, 6),
+		TextXAlignment = Enum.TextXAlignment.Left,
+	})
+	local readerScroll = mk("ScrollingFrame", {
+		Size = UDim2.new(1, -16, 1, -28),
+		Position = UDim2.new(0, 8, 0, 24),
+		BackgroundColor3 = C.panel,
+		BorderSizePixel = 0,
+		CanvasSize = UDim2.new(0, 0, 0, 0),
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		ScrollBarThickness = 4,
+		ScrollBarImageColor3 = C.dim,
+	}, c6)
+	mk("UICorner", { CornerRadius = UDim.new(0, 6) }, readerScroll)
+	readerList = mk("Frame", {
+		Size = UDim2.new(1, -4, 0, 0),
+		BackgroundTransparency = 1,
+		AutomaticSize = Enum.AutomaticSize.Y,
+	}, readerScroll)
+	mk("UIListLayout", { Padding = UDim.new(0, 1) }, readerList)
+
+	refreshReader()
 	M.refresh()
 end
 
@@ -483,7 +541,7 @@ function M.refresh()
 	labels.wl.Text = "W: " .. state.battle.wins .. "  L: " .. state.battle.losses
 	labels.last.Text = "Last: " .. tostring(state.battle.lastResult or "--")
 	labels.ack.Text = string.format("Remotes: sent %d conf %d rej %d", remotes.sent, remotes.confirmed, remotes.rejected)
-	labels.log.Text = state.log[#state.log] or ""
+	labels.log.Text = state.logLines[#state.logLines] or ""
 	labels.capCount.Text = "Captured: " .. #observer.captures
 	local capLast = observer.captures[#observer.captures]
 	if capLast then
@@ -491,6 +549,7 @@ function M.refresh()
 	else
 		labels.capLast.Text = "Last: -- (klik tombol di game)"
 	end
+	refreshReader()
 end
 
 function M.run()

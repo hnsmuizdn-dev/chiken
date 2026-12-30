@@ -22,6 +22,7 @@ local ORDER = {
 	"modules/util",
 	"modules/observer",
 	"modules/scanner",
+	"modules/reader",
 	"modules/ui",
 	"modules/features/training",
 	"modules/features/goldenegg",

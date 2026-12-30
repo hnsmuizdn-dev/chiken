@@ -11,6 +11,8 @@ loader.lua                      entry point (GitHub loader + versioning)
 modules/config.lua              REMOTES + GETTERS + tuning (INI YANG KAMU ISI)
 modules/remotes.lua             remote bridge (FireServer + server ACK verify)
 modules/state.lua               stat, counter, flags, log
+modules/scanner.lua             jendela SCAN (tree, remotes, attributes)
+modules/reader.lua            baca data game live (toko, leaderstats, attributes, remotes) ke panel
 modules/ui.lua                  GUI dashboard
 modules/features/training.lua   auto training loop
 modules/features/goldenegg.lua  auto golden egg loop
