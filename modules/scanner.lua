@@ -105,7 +105,7 @@ function M.render()
 end
 
 function M.refresh()
-	if scanning then
+	if scanning or not refreshBtn then
 		return
 	end
 	scanning = true
@@ -132,10 +132,19 @@ function M.export()
 	print("========== send this to HANSZ developer ==========")
 end
 
-function M.toggle()
+function M.hide()
 	if window and window.Parent then
 		window:Destroy()
 		window = nil
+		scroll = nil
+		filterBox = nil
+		refreshBtn = nil
+	end
+end
+
+function M.toggle()
+	if window and window.Parent then
+		M.hide()
 		return
 	end
 	local okCp, coreGui = pcall(function()
@@ -183,8 +192,15 @@ function M.toggle()
 	}, window)
 	mk("UICorner", { CornerRadius = UDim.new(0, 6) }, close)
 	close.MouseButton1Click:Connect(function()
-		M.toggle()
+		M.hide()
 	end)
+
+	local titlebar = mk("Frame", {
+		Size = UDim2.new(0.6, -60, 0, 26),
+		Position = UDim2.new(0, 6, 0, 3),
+		BackgroundTransparency = 1,
+	}, window)
+	Modules.get("util").draggable(window, titlebar)
 
 	filterBox = mk("TextBox", {
 		Size = UDim2.new(0.6, -16, 0, 24),

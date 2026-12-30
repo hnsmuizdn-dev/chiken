@@ -19,6 +19,7 @@ local ORDER = {
 	"modules/config",
 	"modules/remotes",
 	"modules/state",
+	"modules/util",
 	"modules/observer",
 	"modules/scanner",
 	"modules/ui",

@@ -14,6 +14,7 @@ local C = {
 }
 
 local gui
+local handle
 local pills = {}
 local labels = {}
 local bars = {}
@@ -132,6 +133,13 @@ function M.build()
 		BackgroundColor3 = C.bg,
 	})
 
+	local titlebar = mk("Frame", {
+		Size = UDim2.new(1, -60, 0, 30),
+		Position = UDim2.new(0, 4, 0, 1),
+		BackgroundTransparency = 1,
+	}, main)
+	Modules.get("util").draggable(main, titlebar)
+
 	text(main, "HANSZ CHICKEN AUTO FARM", 15, C.gold, {
 		Size = UDim2.new(0.6, 0, 0, 32),
 		Position = UDim2.new(0, 12, 0, 0),
@@ -157,6 +165,20 @@ function M.build()
 	scan.MouseButton1Click:Connect(function()
 		Modules.get("scanner").toggle()
 	end)
+	local minBtn = mk("TextButton", {
+		Size = UDim2.fromOffset(24, 26),
+		Position = UDim2.new(1, -130, 0, 3),
+		Text = "-",
+		BackgroundColor3 = C.card,
+		TextColor3 = C.text,
+		Font = Enum.Font.GothamBold,
+		TextSize = 14,
+		AutoButtonColor = false,
+	}, main)
+	mk("UICorner", { CornerRadius = UDim.new(0, 6) }, minBtn)
+	minBtn.MouseButton1Click:Connect(function()
+		M.minimize()
+	end)
 	local close = mk("TextButton", {
 		Size = UDim2.fromOffset(26, 26),
 		Position = UDim2.new(1, -30, 0, 3),
@@ -169,8 +191,7 @@ function M.build()
 	}, main)
 	mk("UICorner", { CornerRadius = UDim.new(0, 6) }, close)
 	close.MouseButton1Click:Connect(function()
-		gui:Destroy()
-		state.log("gui closed")
+		M.minimize()
 	end)
 
 	local left = mk("Frame", {
@@ -379,6 +400,60 @@ function M.build()
 	end)
 
 	M.refresh()
+end
+
+local function showHandle()
+	if handle and handle.Parent then
+		return
+	end
+	local okCp, coreGui = pcall(function()
+		return game:GetService("CoreGui")
+	end)
+	local parent
+	if okCp and coreGui then
+		parent = coreGui
+	else
+		parent = game.Players.LocalPlayer:WaitForChild("PlayerGui")
+	end
+	local hgui = mk("ScreenGui", {
+		Name = "HANSZHandleGui",
+		ResetOnSpawn = false,
+		DisplayOrder = 102,
+	}, parent)
+	handle = mk("TextButton", {
+		Name = "HANSZHandle",
+		Size = UDim2.fromOffset(46, 46),
+		Position = UDim2.new(0, 12, 0, 12),
+		Text = "H",
+		BackgroundColor3 = C.gold,
+		TextColor3 = Color3.fromRGB(20, 18, 10),
+		Font = Enum.Font.GothamBold,
+		TextSize = 20,
+		AutoButtonColor = false,
+	}, hgui)
+	mk("UICorner", { CornerRadius = UDim.new(1, 0) }, handle)
+	mk("UIStroke", { Color = C.line, Thickness = 2 }, handle)
+	handle.MouseButton1Click:Connect(function()
+		M.restore()
+	end)
+	Modules.get("util").draggable(handle, handle)
+end
+
+function M.minimize()
+	if gui and gui.Parent then
+		gui:Destroy()
+		gui = nil
+	end
+	Modules.get("scanner").hide()
+	showHandle()
+end
+
+function M.restore()
+	if handle then
+		handle.Parent = nil
+		handle = nil
+	end
+	M.build()
 end
 
 function M.refresh()
