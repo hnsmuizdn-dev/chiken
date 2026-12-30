@@ -61,6 +61,10 @@ function M.draggable(frame, handle)
 		if input.UserInputType == Enum.UserInputType.MouseMovement then
 			lastPos = input.Position
 			if dragging then
+				if not (frame and frame.Parent) then
+					dragging = false
+					return
+				end
 				local delta = input.Position - dragStart
 				local vp = viewportSize()
 				frame.Position = UDim2.new(
@@ -77,11 +81,16 @@ function M.draggable(frame, handle)
 			dragging = false
 		end
 	end)
-	frame.Destroyed:Connect(function()
-		started:Disconnect()
-		changed:Disconnect()
-		ended:Disconnect()
+	local okD, errD = pcall(function()
+		frame.Destroyed:Connect(function()
+			started:Disconnect()
+			changed:Disconnect()
+			ended:Disconnect()
+		end)
 	end)
+	if not okD then
+		print("[HANSZ] note: Destroyed event not supported by executor, drag connections will stay until session end (" .. tostring(errD) .. ")")
+	end
 end
 Modules.registry("util", M)
 return M
