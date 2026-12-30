@@ -18,11 +18,56 @@ local function resolve(spec)
 	return inst
 end
 
+local autoCache = {}
+local autoLogOnce = {}
+local autoCacheT = 0
+local function resolveAuto(name)
+	local now = tick()
+	if now - autoCacheT > 10 then
+		autoCache = {}
+		autoCacheT = now
+	end
+	if autoCache[name] ~= nil then
+		return autoCache[name]
+	end
+	local found
+	local lkey = name:lower()
+	local okL, insts = pcall(function()
+		return game:GetDescendants()
+	end)
+	if okL then
+		for _, inst in ipairs(insts) do
+			if inst:IsA("RemoteEvent") then
+				local ln = inst.Name:lower()
+				if ln == lkey then
+					found = inst
+					break
+				end
+				if found == nil and string.find(ln, lkey, 1, true) then
+					found = inst
+				end
+			end
+		end
+	end
+	autoCache[name] = found
+	return found
+end
+
 -- Fire remote. Jika verify diberikan, klaim "confirmed" hanya setelah
 -- kondisi server terdeteksi berubah dalam ACK_TIMEOUT.
 function M.send(name, args, verify, timeout)
 	local cfg = Modules.get("config")
 	local re = resolve(cfg.REMOTES[name])
+	if not (re and re:IsA("RemoteEvent")) then
+		local auto = resolveAuto(name)
+		if auto and auto:IsA("RemoteEvent") then
+			re = auto
+			if not autoLogOnce[name] then
+				autoLogOnce[name] = true
+				Modules.get("state").log("auto-resolved remote '" .. name .. "' -> " .. auto:GetFullName())
+			end
+		end
+	end
 	if not (re and re:IsA("RemoteEvent")) then
 		M.rejected = M.rejected + 1
 		return { sent = false, confirmed = false, reason = "remote '" .. name .. "' not configured or not found" }

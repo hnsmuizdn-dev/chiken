@@ -161,8 +161,8 @@ function M.build()
 
 	local main = card(gui, {
 		Name = "Main",
-		Size = UDim2.fromOffset(560, 648),
-		Position = UDim2.new(0.5, -280, 0.5, -324),
+		Size = UDim2.fromOffset(560, 668),
+		Position = UDim2.new(0.5, -280, 0.5, -334),
 		BackgroundColor3 = C.bg,
 	})
 
@@ -349,7 +349,7 @@ function M.build()
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
 
-	local c4 = card(right, { Size = UDim2.new(1, 0, 0, 76), Position = UDim2.new(0, 0, 0, 290) })
+	local c4 = card(right, { Size = UDim2.new(1, 0, 0, 96), Position = UDim2.new(0, 0, 0, 290) })
 	text(c4, "SYSTEM", 12, C.gold, {
 		Size = UDim2.new(1, -16, 0, 16),
 		Position = UDim2.new(0, 8, 0, 6),
@@ -360,14 +360,19 @@ function M.build()
 		Position = UDim2.new(0, 8, 0, 28),
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
+	labels.cfg = text(c4, "Config: --", 12, C.dim, {
+		Size = UDim2.new(1, -16, 0, 16),
+		Position = UDim2.new(0, 8, 0, 46),
+		TextXAlignment = Enum.TextXAlignment.Left,
+	})
 	labels.log = text(c4, "", 12, C.dim, {
 		Size = UDim2.new(1, -16, 0, 30),
-		Position = UDim2.new(0, 8, 0, 46),
+		Position = UDim2.new(0, 8, 0, 64),
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextWrapped = true,
 	})
 
-	local c5 = card(right, { Size = UDim2.new(1, 0, 0, 96), Position = UDim2.new(0, 0, 0, 366) })
+	local c5 = card(right, { Size = UDim2.new(1, 0, 0, 96), Position = UDim2.new(0, 0, 0, 386) })
 	text(c5, "OBSERVER - rekam klik kamu", 12, C.gold, {
 		Size = UDim2.new(1, -16, 0, 16),
 		Position = UDim2.new(0, 8, 0, 6),
@@ -432,7 +437,7 @@ function M.build()
 		state.log("observer: export dicetak ke konsol")
 	end)
 
-	local c6 = card(right, { Size = UDim2.new(1, 0, 0, 146), Position = UDim2.new(0, 0, 0, 462) })
+	local c6 = card(right, { Size = UDim2.new(1, 0, 0, 146), Position = UDim2.new(0, 0, 0, 482) })
 	text(c6, "GAME READER - isi game (toko, stat, remote)", 12, C.gold, {
 		Size = UDim2.new(1, -16, 0, 16),
 		Position = UDim2.new(0, 8, 0, 6),
@@ -544,6 +549,14 @@ function M.refresh()
 	labels.wl.Text = "W: " .. state.battle.wins .. "  L: " .. state.battle.losses
 	labels.last.Text = "Last: " .. tostring(state.battle.lastResult or "--")
 	labels.ack.Text = string.format("Remotes: sent %d conf %d rej %d", remotes.sent, remotes.confirmed, remotes.rejected)
+	local cs = cfg.status()
+	if cs.remotesFilled > 0 then
+		labels.cfg.Text = string.format("Config: remotes %d/%d getters %d/%d", cs.remotesFilled, cs.remotesTotal, cs.gettersFilled, cs.gettersTotal)
+		labels.cfg.TextColor3 = C.on
+	else
+		labels.cfg.Text = "Config: KOSONG - fitur idle, isi via deteksi"
+		labels.cfg.TextColor3 = C.gold
+	end
 	labels.log.Text = state.logLines[#state.logLines] or ""
 	labels.capCount.Text = "Captured: " .. #observer.captures
 	local capLast = observer.captures[#observer.captures]
