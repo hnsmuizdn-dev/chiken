@@ -137,7 +137,14 @@ function M.scan()
 	return out
 end
 
+local function alive(inst)
+	return inst ~= nil and inst.Parent ~= nil
+end
+
 local function applyFilter()
+	if not (alive(filterBox) and alive(scroll)) then
+		return
+	end
 	local q = (filterBox.Text or ""):lower()
 	for _, child in ipairs(scroll:GetChildren()) do
 		if child:IsA("TextLabel") then
@@ -147,6 +154,9 @@ local function applyFilter()
 end
 
 function M.render()
+	if not alive(scroll) then
+		return
+	end
 	for _, child in ipairs(scroll:GetChildren()) do
 		if child:IsA("TextLabel") then
 			child:Destroy()
@@ -167,7 +177,7 @@ function M.render()
 end
 
 function M.refresh()
-	if scanning or not refreshBtn then
+	if scanning or not alive(refreshBtn) then
 		return
 	end
 	scanning = true
@@ -176,6 +186,10 @@ function M.refresh()
 		local ok, err = pcall(function()
 			M.rows = M.scan()
 		end)
+		if not alive(refreshBtn) then
+			scanning = false
+			return
+		end
 		if ok then
 			M.render()
 			refreshBtn.Text = "REFRESH (" .. #M.rows .. ")"

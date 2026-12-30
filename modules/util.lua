@@ -21,28 +21,59 @@ function M.draggable(frame, handle)
 	local dragging = false
 	local dragStart
 	local startPos
+	local lastPos
 	local UIS = game:GetService("UserInputService")
-	local started = handle.InputBegan:Connect(function(input)
-		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-			dragging = true
-			dragStart = input.Position
-			startPos = frame.Position
+	local function isDragInput(t)
+		return t == Enum.UserInputType.MouseButton1 or t == Enum.UserInputType.Touch
+	end
+	local function inside(inst, p)
+		local ok, pos, size = pcall(function()
+			return inst.AbsolutePosition, inst.AbsoluteSize
+		end)
+		if not ok then
+			return false
 		end
-	end)
+		return p.X >= pos.X and p.X <= pos.X + size.X and p.Y >= pos.Y and p.Y <= pos.Y + size.Y
+	end
+	local function beginDrag(pos)
+		dragging = true
+		dragStart = pos
+		startPos = frame.Position
+	end
+	local started
+	if handle:IsA("GuiButton") then
+		started = handle.InputBegan:Connect(function(input)
+			if isDragInput(input.UserInputType) then
+				beginDrag(lastPos or (handle.AbsolutePosition + handle.AbsoluteSize * 0.5))
+			end
+		end)
+	else
+		started = UIS.InputBegan:Connect(function(input, gameProcessed)
+			if gameProcessed then
+				return
+			end
+			if isDragInput(input.UserInputType) and inside(handle, input.Position) then
+				beginDrag(input.Position)
+			end
+		end)
+	end
 	local changed = UIS.InputChanged:Connect(function(input)
-		if input.UserInputType == Enum.UserInputType.MouseMovement and dragging then
-			local delta = input.Position - dragStart
-			local vp = viewportSize()
-			frame.Position = UDim2.new(
-				startPos.X.Scale + delta.X / vp.X,
-				startPos.X.Offset,
-				startPos.Y.Scale + delta.Y / vp.Y,
-				startPos.Y.Offset
-			)
+		if input.UserInputType == Enum.UserInputType.MouseMovement then
+			lastPos = input.Position
+			if dragging then
+				local delta = input.Position - dragStart
+				local vp = viewportSize()
+				frame.Position = UDim2.new(
+					startPos.X.Scale + delta.X / vp.X,
+					startPos.X.Offset,
+					startPos.Y.Scale + delta.Y / vp.Y,
+					startPos.Y.Offset
+				)
+			end
 		end
 	end)
 	local ended = UIS.InputEnded:Connect(function(input)
-		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		if isDragInput(input.UserInputType) then
 			dragging = false
 		end
 	end)

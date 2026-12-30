@@ -457,7 +457,10 @@ function M.build()
 	mk("UIListLayout", { Padding = UDim.new(0, 1) }, readerList)
 
 	refreshReader()
-	M.refresh()
+	local okR, eR = pcall(M.refresh)
+	if not okR then
+		print("[HANSZ] ui.refresh (initial) ERROR: " .. tostring(eR))
+	end
 end
 
 local function showHandle()
@@ -561,7 +564,10 @@ function M.run()
 			end
 			task.wait(0.5)
 			if gui and gui.Parent then
-				M.refresh()
+				local ok, e = pcall(M.refresh)
+				if not ok then
+					print("[HANSZ] ui.refresh ERROR: " .. tostring(e))
+				end
 			end
 		end
 	end)

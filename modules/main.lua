@@ -19,33 +19,40 @@ local function destroyGuis()
 	end
 end
 
-local function showError(msg)
-	local s = Instance.new("ScreenGui")
-	s.Name = "HANSZErrGui"
-	s.ResetOnSpawn = false
-	s.DisplayOrder = 200
-	local f = Instance.new("Frame")
-	f.Name = "ErrFrame"
-	f.Size = UDim2.fromOffset(480, 70)
-	f.Position = UDim2.new(0.5, -240, 0, 60)
-	f.BackgroundColor3 = Color3.fromRGB(120, 30, 30)
-	f.BorderSizePixel = 0
-	local cr = Instance.new("UICorner")
-	cr.CornerRadius = UDim.new(0, 8)
-	local t = Instance.new("TextLabel")
-	t.Size = UDim2.new(1, -16, 1, -16)
-	t.Position = UDim2.new(0, 8, 0, 8)
-	t.BackgroundTransparency = 1
-	t.Text = "HANSZ ERROR: " .. tostring(msg):sub(1, 400)
-	t.Font = Enum.Font.Code
-	t.TextSize = 12
-	t.TextColor3 = Color3.new(1, 1, 1)
-	t.TextXAlignment = Enum.TextXAlignment.Left
-	t.TextWrapped = true
-	f.Parent = s
-	cr.Parent = f
-	t.Parent = f
-	s.Parent = game.Players.LocalPlayer:WaitForChild("PlayerGui")
+local function showError(msg, tb)
+	local ok, err2 = pcall(function()
+		local s = Instance.new("ScreenGui")
+		s.Name = "HANSZErrGui"
+		s.ResetOnSpawn = false
+		s.DisplayOrder = 200
+		local f = Instance.new("Frame")
+		f.Name = "ErrFrame"
+		f.Size = UDim2.fromOffset(560, 140)
+		f.Position = UDim2.new(0.5, -280, 0, 60)
+		f.BackgroundColor3 = Color3.fromRGB(120, 30, 30)
+		f.BorderSizePixel = 0
+		local cr = Instance.new("UICorner")
+		cr.CornerRadius = UDim.new(0, 8)
+		local t = Instance.new("TextLabel")
+		t.Size = UDim2.new(1, -16, 1, -16)
+		t.Position = UDim2.new(0, 8, 0, 8)
+		t.BackgroundTransparency = 1
+		t.Text = "HANSZ ERROR: " .. tostring(msg):sub(1, 500)
+			.. (tb and ("\n\n" .. tostring(tb):sub(1, 500)) or "")
+		t.Font = Enum.Font.Code
+		t.TextSize = 11
+		t.TextColor3 = Color3.new(1, 1, 1)
+		t.TextXAlignment = Enum.TextXAlignment.Left
+		t.TextYAlignment = Enum.TextYAlignment.Top
+		t.TextWrapped = true
+		f.Parent = s
+		cr.Parent = f
+		t.Parent = f
+		s.Parent = game.Players.LocalPlayer:WaitForChild("PlayerGui")
+	end)
+	if not ok then
+		print("[HANSZ] showError failed: " .. tostring(err2))
+	end
 end
 
 function M.run()
@@ -57,9 +64,11 @@ function M.run()
 	local function guarded(label, fn)
 		local ok, err = pcall(fn)
 		if not ok then
+			local tb = debug.traceback()
 			print("[HANSZ] " .. label .. " ERROR: " .. tostring(err))
+			print("[HANSZ] " .. label .. " TRACE:\n" .. tostring(tb))
 			state.log(label .. " ERROR: " .. tostring(err))
-			showError(err)
+			showError(err, tb)
 		end
 		return ok
 	end
