@@ -17,7 +17,7 @@ local gui
 local pills = {}
 local labels = {}
 local bars = {}
-local state, remotes, cfg
+local state, remotes, cfg, observer
 
 local function mk(class, props, parent)
 	local inst = Instance.new(class)
@@ -107,6 +107,7 @@ function M.build()
 	state = Modules.get("state")
 	remotes = Modules.get("remotes")
 	cfg = Modules.get("config")
+	observer = Modules.get("observer")
 
 	local okCp, coreGui = pcall(function()
 		return game:GetService("CoreGui")
@@ -126,8 +127,8 @@ function M.build()
 
 	local main = card(gui, {
 		Name = "Main",
-		Size = UDim2.fromOffset(560, 430),
-		Position = UDim2.new(0.5, -280, 0.5, -215),
+		Size = UDim2.fromOffset(560, 516),
+		Position = UDim2.new(0.5, -280, 0.5, -258),
 		BackgroundColor3 = C.bg,
 	})
 
@@ -298,6 +299,71 @@ function M.build()
 		TextWrapped = true,
 	})
 
+	local c5 = card(right, { Size = UDim2.new(1, 0, 0, 96), Position = UDim2.new(0, 0, 0, 366) })
+	text(c5, "OBSERVER - rekam klik kamu", 12, C.gold, {
+		Size = UDim2.new(1, -16, 0, 16),
+		Position = UDim2.new(0, 8, 0, 6),
+		TextXAlignment = Enum.TextXAlignment.Left,
+	})
+	labels.capCount = text(c5, "Captured: --", 12, C.text, {
+		Size = UDim2.new(1, -16, 0, 16),
+		Position = UDim2.new(0, 8, 0, 24),
+		TextXAlignment = Enum.TextXAlignment.Left,
+	})
+	labels.capLast = text(c5, "Last: -- (klik tombol di game)", 11, C.dim, {
+		Size = UDim2.new(1, -16, 0, 20),
+		Position = UDim2.new(0, 8, 0, 40),
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextWrapped = true,
+	})
+	local obsBtn = mk("TextButton", {
+		Size = UDim2.new(0.32, -8, 0, 24),
+		Position = UDim2.new(0, 8, 0, 64),
+		Text = "OBS: ON",
+		BackgroundColor3 = C.on,
+		TextColor3 = C.text,
+		Font = Enum.Font.GothamBold,
+		TextSize = 11,
+		AutoButtonColor = false,
+	}, c5)
+	mk("UICorner", { CornerRadius = UDim.new(0, 6) }, obsBtn)
+	obsBtn.MouseButton1Click:Connect(function()
+		observer.active = not observer.active
+		obsBtn.BackgroundColor3 = observer.active and C.on or C.off
+		obsBtn.Text = "OBS: " .. (observer.active and "ON" or "OFF")
+		state.log("observer " .. (observer.active and "ON" or "OFF"))
+	end)
+	local clearBtn = mk("TextButton", {
+		Size = UDim2.new(0.32, -8, 0, 24),
+		Position = UDim2.new(0.36, 0, 0, 64),
+		Text = "CLEAR",
+		BackgroundColor3 = C.card,
+		TextColor3 = C.text,
+		Font = Enum.Font.GothamBold,
+		TextSize = 11,
+		AutoButtonColor = false,
+	}, c5)
+	mk("UICorner", { CornerRadius = UDim.new(0, 6) }, clearBtn)
+	clearBtn.MouseButton1Click:Connect(function()
+		observer.clear()
+		state.log("observer: captures cleared")
+	end)
+	local exportBtn = mk("TextButton", {
+		Size = UDim2.new(0.32, -8, 0, 24),
+		Position = UDim2.new(0.72, -8, 0, 64),
+		Text = "EXPORT",
+		BackgroundColor3 = C.gold,
+		TextColor3 = Color3.fromRGB(20, 18, 10),
+		Font = Enum.Font.GothamBold,
+		TextSize = 11,
+		AutoButtonColor = false,
+	}, c5)
+	mk("UICorner", { CornerRadius = UDim.new(0, 6) }, exportBtn)
+	exportBtn.MouseButton1Click:Connect(function()
+		observer.export()
+		state.log("observer: export dicetak ke konsol")
+	end)
+
 	M.refresh()
 end
 
@@ -329,6 +395,13 @@ function M.refresh()
 	labels.last.Text = "Last: " .. tostring(state.battle.lastResult or "--")
 	labels.ack.Text = string.format("Remotes: sent %d conf %d rej %d", remotes.sent, remotes.confirmed, remotes.rejected)
 	labels.log.Text = state.log[#state.log] or ""
+	labels.capCount.Text = "Captured: " .. #observer.captures
+	local capLast = observer.captures[#observer.captures]
+	if capLast then
+		labels.capLast.Text = "Last: " .. capLast.name .. " " .. table.concat(capLast.args, ", ")
+	else
+		labels.capLast.Text = "Last: -- (klik tombol di game)"
+	end
 end
 
 function M.run()
