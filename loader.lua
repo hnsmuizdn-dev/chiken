@@ -35,7 +35,7 @@ local function fetch(path)
 	if HANSZ.LOCAL and rf then
 		return rf("hansz/" .. path .. ".lua")
 	end
-	return game:HttpGet(RAW .. path .. ".lua")
+	return game:HttpGet(RAW .. path .. ".lua?v=" .. tostring(tick()))
 end
 
 local ok, err = pcall(function()
@@ -55,4 +55,5 @@ if not ok then
 end
 
 print("[HANSZ] CHICKEN AUTO FARM v" .. HANSZ.VERSION .. " loaded")
+_G["__HANSZ_SESSION__"] = "s" .. tostring(tick())
 Modules.main.run()

@@ -495,7 +495,11 @@ end
 
 function M.run()
 	task.spawn(function()
+		local sess = _G["__HANSZ_SESSION__"]
 		while true do
+			if _G["__HANSZ_SESSION__"] ~= sess then
+				break
+			end
 			task.wait(0.5)
 			if gui and gui.Parent then
 				M.refresh()

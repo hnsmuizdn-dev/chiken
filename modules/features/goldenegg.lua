@@ -3,7 +3,11 @@ local M = {}
 
 function M.run()
 	task.spawn(function()
+		local sess = _G["__HANSZ_SESSION__"]
 		while true do
+			if _G["__HANSZ_SESSION__"] ~= sess then
+				break
+			end
 			task.wait(0.25)
 			local state = Modules.get("state")
 			if state.flags.goldenEgg then

@@ -58,7 +58,11 @@ function M.start()
 	end
 	scan()
 	task.spawn(function()
+		local sess = _G["__HANSZ_SESSION__"]
 		while true do
+			if _G["__HANSZ_SESSION__"] ~= sess then
+				break
+			end
 			task.wait(5)
 			scan()
 		end
