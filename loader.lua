@@ -41,11 +41,12 @@ end
 local ok, err = pcall(function()
 	for _, path in ipairs(ORDER) do
 		local src = fetch(path)
-		local fn = loadstring(src, "=" .. path)
+		local fn, cmsg = loadstring(src, "=" .. path)
 		if not fn then
-			error("compile failed: " .. path)
+			error("compile failed: " .. path .. " | " .. tostring(cmsg))
 		end
 		fn(Modules)
+		print("[HANSZ] ok " .. path)
 	end
 end)
 
