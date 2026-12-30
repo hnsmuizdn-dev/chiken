@@ -143,6 +143,20 @@ function M.build()
 		Position = UDim2.new(0.3, 0, 0, 0),
 		TextXAlignment = Enum.TextXAlignment.Right,
 	})
+	local scan = mk("TextButton", {
+		Size = UDim2.fromOffset(44, 26),
+		Position = UDim2.new(1, -78, 0, 3),
+		Text = "SCAN",
+		BackgroundColor3 = C.card,
+		TextColor3 = C.gold,
+		Font = Enum.Font.GothamBold,
+		TextSize = 11,
+		AutoButtonColor = false,
+	}, main)
+	mk("UICorner", { CornerRadius = UDim.new(0, 6) }, scan)
+	scan.MouseButton1Click:Connect(function()
+		Modules.get("scanner").toggle()
+	end)
 	local close = mk("TextButton", {
 		Size = UDim2.fromOffset(26, 26),
 		Position = UDim2.new(1, -30, 0, 3),
